@@ -17,23 +17,27 @@
 body { background-color: var(--app-bg); color: var(--text-main); overflow-x: hidden; }
 .app-layout { display: flex; flex-direction: column; min-height: 100vh; padding-top: 80px; }
 
-/* --- ANIMATIONS --- */
+/* --- NEW BULLETPROOF ANIMATIONS --- */
 .splash-logo { position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: 5rem; font-weight: 900; color: var(--dark-bg); z-index: 1000; letter-spacing: -2px; animation: moveLogoToHeader 1s cubic-bezier(0.77, 0, 0.175, 1) 1.5s forwards; }
 @keyframes moveLogoToHeader { 100% { top: 20px; left: 30px; transform: translate(0, 0); font-size: 1.8rem; letter-spacing: -1px; } }
 
-.delayed-fade-in { opacity: 0; animation: fadeInApp 1s ease-out 1.5s forwards; }
-@keyframes fadeInApp { to { opacity: 1; } }
-
-/* The new universal slide-in animation applied to every card */
 .slide-in-bottom {
   opacity: 0;
   animation: slideInBottom 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
-@keyframes slideInBottom {
-  0% { opacity: 0; transform: translateY(40px); }
-  100% { opacity: 1; transform: translateY(0); }
+@keyframes slideInBottom { 
+  0% { opacity: 0; transform: translateY(40px); } 
+  100% { opacity: 1; transform: translateY(0); } 
 }
 
+.fade-in-top {
+  opacity: 0;
+  animation: fadeInTop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes fadeInTop {
+  0% { opacity: 0; transform: translate(-50%, -30px); }
+  100% { opacity: 1; transform: translate(-50%, 0); }
+}
 
 /* --- TYPOGRAPHY --- */
 .app-subtitle { font-size: 1.1rem; color: #4a5568; margin-bottom: 40px; font-weight: 500; }

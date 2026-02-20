@@ -6,16 +6,16 @@ function App() {
     document.title = "Calorie Tracker";
   }, []);
 
-  // FIXED: Initialized as an empty array so you start at 0 calories and 0g protein!
   const [foods, setFoods] = useState([]);
-
   const [foodName, setFoodName] = useState('');
   const [calories, setCalories] = useState('');
   const [protein, setProtein] = useState('');
   const [activeTab, setActiveTab] = useState('home');
 
   const [animateChart, setAnimateChart] = useState(false);
-  const [appLoaded, setAppLoaded] = useState(false);
+  
+  // NEW: Completely hides the UI until the 2.5s splash animation finishes
+  const [showUI, setShowUI] = useState(false);
 
   const [gender, setGender] = useState('male');
   const [age, setAge] = useState(20);
@@ -27,12 +27,11 @@ function App() {
   const proteinRatio = 1.5; 
   const dynamicProteinGoal = Math.round(weight * proteinRatio);
 
+  // Trigger the UI to mount after the splash logo settles
   useEffect(() => {
-    const timer = setTimeout(() => setAppLoaded(true), 1500);
+    const timer = setTimeout(() => setShowUI(true), 2500);
     return () => clearTimeout(timer);
   }, []);
-
-  const getDelay = (index) => `${(appLoaded ? 0 : 1.5) + (index * 0.1)}s`;
 
   useEffect(() => {
     let bmr = (10 * weight) + (6.25 * height) - (5 * age);
@@ -81,19 +80,19 @@ function App() {
     if (activeTab === 'stats') {
       return (
         <div className="view-container full-page-stats">
-          <div className="stats-header slide-in-bottom" style={{ animationDelay: getDelay(0) }}>
+          <div className="stats-header slide-in-bottom" style={{ animationDelay: '0.1s' }}>
             <h2 className="massive-title">Calorie Distribution.</h2>
             
             <div className="stats-summary-cards">
-              <div className="stat-card-mini slide-in-bottom" style={{ animationDelay: getDelay(1) }}>
+              <div className="stat-card-mini slide-in-bottom" style={{ animationDelay: '0.2s' }}>
                 <span>Daily Goal</span>
                 <h3>{calorieGoal} <small>kcal</small></h3>
               </div>
-              <div className="stat-card-mini slide-in-bottom" style={{ animationDelay: getDelay(2) }}>
+              <div className="stat-card-mini slide-in-bottom" style={{ animationDelay: '0.3s' }}>
                 <span>Consumed</span>
                 <h3>{totalCalories} <small>kcal</small></h3>
               </div>
-              <div className={`stat-card-mini ${isOverLimit ? 'overage' : 'remaining'} slide-in-bottom`} style={{ animationDelay: getDelay(3) }}>
+              <div className={`stat-card-mini ${isOverLimit ? 'overage' : 'remaining'} slide-in-bottom`} style={{ animationDelay: '0.4s' }}>
                 <span>{isOverLimit ? 'Over Limit By' : 'Remaining Target'}</span>
                 <h3>{Math.abs(remainingCalories)} <small>kcal</small></h3>
               </div>
@@ -101,7 +100,7 @@ function App() {
           </div>
 
           <div className="stats-content-grid">
-            <div className="stats-card chart-card slide-in-bottom" style={{ animationDelay: getDelay(4) }}>
+            <div className="stats-card chart-card slide-in-bottom" style={{ animationDelay: '0.5s' }}>
               <h3 className="card-sub-heading">Calorie Breakdown</h3>
               {foods.length === 0 ? (
                  <p className="empty-text">Add food to see your chart!</p>
@@ -125,7 +124,8 @@ function App() {
                                className="clean-bar-fill" 
                                style={{ 
                                  height: animateChart ? `${heightPercentage}%` : '0%',
-                                 transitionDelay: `${(appLoaded ? 0.3 : 1.8) + (index * 0.1)}s` 
+                                 // Delayed slightly so they grow AFTER the card slides up
+                                 transitionDelay: `${0.6 + (index * 0.1)}s` 
                                }}
                              >
                                <span className="clean-bar-tooltip">{food.calories} kcal</span>
@@ -140,7 +140,7 @@ function App() {
               )}
             </div>
 
-            <div className="stats-card macro-card slide-in-bottom" style={{ animationDelay: getDelay(5) }}>
+            <div className="stats-card macro-card slide-in-bottom" style={{ animationDelay: '0.6s' }}>
               <h3 className="card-sub-heading">Protein Intake</h3>
               <div className="macro-ring-wrapper">
                 <svg className="macro-ring" width="220" height="220" viewBox="0 0 200 200">
@@ -151,7 +151,7 @@ function App() {
                     style={{ 
                       strokeDasharray: ringCircumference, 
                       strokeDashoffset: animateChart ? ringDashOffset : ringCircumference,
-                      transitionDelay: `${appLoaded ? 0.4 : 1.9}s`
+                      transitionDelay: `0.7s`
                     }} 
                   />
                 </svg>
@@ -172,12 +172,12 @@ function App() {
     return (
       <div className="home-layout">
         <div className="hero-section">
-          <p className="app-subtitle slide-in-bottom" style={{ animationDelay: getDelay(0) }}>
+          <p className="app-subtitle slide-in-bottom" style={{ animationDelay: '0.1s' }}>
             Build your profile to calculate your daily metabolic needs.
           </p>
           
           <div className="calculator-grid">
-            <div className="calc-card full-width slide-in-bottom" style={{ animationDelay: getDelay(1) }}>
+            <div className="calc-card full-width slide-in-bottom" style={{ animationDelay: '0.2s' }}>
               <div className="badge">1</div>
               <h4>What is your sex?</h4>
               <div className="toggle-group">
@@ -185,22 +185,22 @@ function App() {
                 <button className={gender === 'female' ? 'active' : ''} onClick={() => setGender('female')}>👩 Female</button>
               </div>
             </div>
-            <div className="calc-card slide-in-bottom" style={{ animationDelay: getDelay(2) }}>
+            <div className="calc-card slide-in-bottom" style={{ animationDelay: '0.3s' }}>
               <div className="badge">2</div>
               <h4>Age (Years)</h4>
               <input type="number" value={age} onChange={(e) => setAge(e.target.value)} />
             </div>
-            <div className="calc-card slide-in-bottom" style={{ animationDelay: getDelay(3) }}>
+            <div className="calc-card slide-in-bottom" style={{ animationDelay: '0.4s' }}>
               <div className="badge">3</div>
               <h4>Height (cm)</h4>
               <input type="number" value={height} onChange={(e) => setHeight(e.target.value)} />
             </div>
-            <div className="calc-card slide-in-bottom" style={{ animationDelay: getDelay(4) }}>
+            <div className="calc-card slide-in-bottom" style={{ animationDelay: '0.5s' }}>
               <div className="badge">4</div>
               <h4>Weight (kg)</h4>
               <input type="number" value={weight} onChange={(e) => setWeight(e.target.value)} />
             </div>
-            <div className="calc-card full-width slide-in-bottom" style={{ animationDelay: getDelay(5) }}>
+            <div className="calc-card full-width slide-in-bottom" style={{ animationDelay: '0.6s' }}>
               <div className="badge">5</div>
               <h4>Activity Level</h4>
               <div className="toggle-group activity-group">
@@ -213,7 +213,7 @@ function App() {
         </div>
 
         <div className="dashboard-section">
-          <section className="main-card slide-in-bottom" style={{ animationDelay: getDelay(1) }}>
+          <section className="main-card slide-in-bottom" style={{ animationDelay: '0.2s' }}>
             <div className="card-header"><span className="card-label">YOUR DAILY TARGET</span></div>
             <div className="card-balance">
               <h1>{totalCalories} <span className="unit">/ {calorieGoal} kcal</span></h1>
@@ -228,7 +228,7 @@ function App() {
             </div>
           </section>
 
-          <section className="quick-actions slide-in-bottom" style={{ animationDelay: getDelay(2) }}>
+          <section className="quick-actions slide-in-bottom" style={{ animationDelay: '0.3s' }}>
             <div className="section-header"><h3 className="section-title">Quick Add</h3></div>
             <div className="quick-grid">
               <div className="quick-item" onClick={() => addQuickFood('Whey Scoop', 120, 24)}><div className="quick-icon">🥛</div><span>Whey</span></div>
@@ -238,7 +238,7 @@ function App() {
             </div>
           </section>
 
-          <form className="custom-add-form slide-in-bottom" style={{ animationDelay: getDelay(3) }} onSubmit={handleAddFood}>
+          <form className="custom-add-form slide-in-bottom" style={{ animationDelay: '0.4s' }} onSubmit={handleAddFood}>
             <input type="text" placeholder="Custom Food Name" value={foodName} onChange={(e) => setFoodName(e.target.value)} required />
             <div className="form-row">
               <input type="number" placeholder="kcal" value={calories} onChange={(e) => setCalories(e.target.value)} required min="0" />
@@ -247,7 +247,7 @@ function App() {
             </div>
           </form>
 
-          <section className="activity-panel slide-in-bottom" style={{ animationDelay: getDelay(4) }}>
+          <section className="activity-panel slide-in-bottom" style={{ animationDelay: '0.5s' }}>
             <div className="section-header">
               <h3 className="section-title">Recent Log</h3>
               <span className="item-count">{foods.length} items</span>
@@ -275,23 +275,29 @@ function App() {
 
   return (
     <div className="app-layout">
+      {/* 1. Logo runs immediately */}
       <h1 className="splash-logo">Calorie Tracker.</h1>
 
-      <div className="dynamic-island-container delayed-fade-in">
-        <nav className="dynamic-island">
-          <div className="island-pill"></div>
-          <div className="island-menu">
-            <button className={activeTab === 'home' ? 'active' : ''} onClick={() => setActiveTab('home')}>🏠 Home</button>
-            <button className={activeTab === 'stats' ? 'active' : ''} onClick={() => setActiveTab('stats')}>📊 Stats</button>
+      {/* 2. Content ONLY spawns after the 2.5s timer is finished */}
+      {showUI && (
+        <>
+          <div className="dynamic-island-container fade-in-top">
+            <nav className="dynamic-island">
+              <div className="island-pill"></div>
+              <div className="island-menu">
+                <button className={activeTab === 'home' ? 'active' : ''} onClick={() => setActiveTab('home')}>🏠 Home</button>
+                <button className={activeTab === 'stats' ? 'active' : ''} onClick={() => setActiveTab('stats')}>📊 Stats</button>
+              </div>
+            </nav>
           </div>
-        </nav>
-      </div>
 
-      <main className="main-area">
-        <div className="content-wrapper">
-          {renderContent()}
-        </div>
-      </main>
+          <main className="main-area">
+            <div className="content-wrapper">
+              {renderContent()}
+            </div>
+          </main>
+        </>
+      )}
     </div>
   );
 }
